@@ -1,7 +1,396 @@
-<html>
+<!DOCTYPE html>
+<html lang="ru">
+
 <head>
-<title>Buro svidaniy</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Интерактивный выбор с генерацией</title>
+  <style>
+    /* Сброс стилей и запрет прокрутки */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #fefae0;
+      /* Новый фон страницы */
+      color: #3c3f58;
+      /* Новый цвет основного текста */
+      height: 100svh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .step {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      position: relative;
+      /* Нужно для абсолютного позиционирования стрелки внутри шага */
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .step.active {
+      display: flex;
+    }
+
+    .content-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.4;
+      color: #3c3f58;
+      /* Цвет описаний совпадает с основным текстом */
+      opacity: 0.9;
+    }
+
+    .object-image {
+      max-height: 50vh;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .button-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: auto;
+      padding-bottom: 16px;
+    }
+
+    /* Базовый стиль кнопок */
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      /* Текст на кнопках персонажей белый */
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Стиль для стрелочки "Назад" в правом верхнем углу */
+    .top-back-arrow {
+      position: absolute;
+      top: 0px;
+      left: -4px;
+      /* Сдвиг влево на 4px, чтобы убрать внутренний отступ самого SVG */
+      width: 44px;
+      /* Комфортная область для нажатия пальцем */
+      height: 44px;
+      display: flex;
+      justify-content: flex-start;
+      /* Прижимаем графику к левому краю */
+      align-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s;
+    }
+
+    .top-back-arrow:active {
+      transform: scale(0.9);
+      opacity: 0.7;
+    }
+
+    .top-back-arrow svg {
+      fill: #3c3f58;
+      /* Цвет стрелки соответствует основному тексту */
+      width: 24px;
+      height: 24px;
+    }
+
+
+    /* Индивидуальные цвета кнопок персонажей */
+    .btn-char-1 {
+      background-color: #c18b61;
+    }
+
+    .btn-char-2 {
+      background-color: #d182b0;
+    }
+
+    .btn-char-3 {
+      background-color: #b9c47e;
+    }
+
+    /* Кнопка "Назад" и "Начать сначала" */
+    button.secondary {
+      background: none !important;
+      /* #e8e8ed; Фон остался прежним */
+      border: 1px solid #3c3f58;
+      color: #3c3f58;
+      /* Цвет текста теперь соответствует основному тексту */
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
+
 <body>
-<h1>Yo!</h1>
+
+  <div class="app-container">
+
+    <!-- ШАГ 1 -->
+    <div id="step-1" class="step active">
+      <div class="content-block">
+        <!--h1>Выберите объект</h1-->
+        <p>В вашем доме тайно работает Бюро по&nbsp;борьбе со скукой.<br>
+          Учреждение небольшое, но опытное.</p><br>
+        <h1>Выберите сотрудника</h1>
+
+      </div>
+      <div class="button-group">
+        <button class="btn-char-1" onclick="selectObject(1)">Выбрать Бурозубку</button>
+        <button class="btn-char-2" onclick="selectObject(2)">Выбрать Мохнатика</button>
+        <button class="btn-char-3" onclick="selectObject(3)">Выбрать Таксёныша</button>
+      </div>
+    </div>
+
+    <!-- ШАГ 2 -->
+    <div id="step-2" class="step">
+      <div class="top-back-arrow" onclick="resetApp()" title="Назад">
+        <svg viewBox="0 0 24 24">
+          <!-- Иконка стрелки влево -->
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+        </svg>
+      </div>
+      <div class="content-block">
+        <h1 id="s2-title">Название объекта</h1>
+        <img id="s2-img" src="" alt="Изображение" class="object-image">
+        <p id="s2-desc">Описание.</p>
+      </div>
+      <div class="button-group">
+        <!-- ID добавлен для динамического изменения цвета из JS -->
+        <button id="step-3-dynamic-btn" onclick="goToStep3()">Получить задание</button>
+      </div>
+    </div>
+
+    <!-- ШАГ 3 -->
+    <div id="step-3" class="step">
+      <div class="top-back-arrow" onclick="switchStep(3, 2)" title="Назад на Шаг 2">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+        </svg>
+      </div>
+      <div class="content-block">
+        <h1 id="s3-title">Ваш результат</h1>
+        <p id="s3-random-desc" style="font-size: 1rem; font-weight: 500; padding: 0 10px;"></p>
+      </div>
+      <div class="button-group">
+        <!-- Кнопка сброса тоже динамически окрашивается в цвет выбранного персонажа -->
+        <button id="reset-dynamic-btn" onclick="resetApp()">Начать сначала</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Карта цветов для каждого объекта
+    const objectColors = {
+      1: '#c18b61',
+      2: '#d182b0',
+      3: '#b9c47e'
+    };
+
+    const placeholdersData = {
+      a: ["пудрово-розовый", "лавандовый", "бирюзовый", "индиго", "оливковый", "охра", "мятный", "кофейный", "небесно-голубой", "лимонный", "бордовый"],
+      b: ["арка", "волна", "спираль", "звезда", "крест", "капля", "листок"],
+      c: ["☕", "🌸", "🐈", "🎁", "🍃", "🚲", "🎵", "⭐", "🪑", "🌊", "🐕", "🐦", "💡", "🐟", "📚", "🧚", "🕯️"],
+      d: ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"]
+    };
+
+    const data = {
+      1: {
+        title: "БУРОЗУБКА",
+        image: "./img/b.png",
+        description: "Глава отдела удалёнки. Очень ценный сотрудник. На связь не выходит.",
+        variants: [
+          {
+            title: "Цветовая фотоохота",
+            text: "Бурозубка передаёт вам два цвета: <strong>{a}</strong> и&nbsp;<strong>{a}</strong>.<br /><br />Выберите, кому какой больше нравится.<br /><br />Она предлагает отправиться на&nbsp;прогулку и&nbsp;устроить фото-охоту.<br /><br />Чем больше проявлений своего цвета найдёте и&nbsp;сфотографируете&nbsp;— тем лучше.<br /><br />В конце соберите эстетичные фотоколлажи и&nbsp;покажите друг другу.<br /><br />P.S. Ещё можете показать их Насте&nbsp;— ей безумно интересно, что у&nbsp;вас получилось."
+          },
+          {
+            title: "Охота за формами",
+            text: "Бурозубка передаёт вам две формы: <strong>{b}</strong> и&nbsp;<strong>{b}</strong>.<br /><br />Выберите, кому какая больше нравится. Сегодня ваша цель — найти свою форму в&nbsp;окружающем мире.<br /><br />Смотрите внимательно: формы прячутся в&nbsp;архитектуре, тенях, ветках, облаках, трещинах, проводах — где угодно.<br /><br />Сфотографируйте минимум пять проявлений.<br /><br />В конце соберите фотоколлаж каждый из&nbsp;своих находок и&nbsp;покажите друг другу."
+          },
+          {
+            title: "Эмодзи-тропа",
+            text: "Бурозубка составила карту прогулки по&nbsp;вашему любимому микрорайону:<br/><br />{c} → {c} → {c} → {c} → {c}.<br/><br />Идите по&nbsp;порядку.<br /><br/>Каждый знак — это место или&nbsp;остановка. Знаки интерпретируйте свободно, старайтесь составить непривычный для&nbsp;вас маршрут.<br /><br/>Или отправляйтесь туда, где есть всё это сразу.<br /><br/>Удачи!"
+          },
+          {
+            title: "Дофаминовая охота",
+            text: "Бурозубка отправляет вас на&nbsp;прогулку с&nbsp;одним простым правилом: в&nbsp;течение прогулки запрещено проявлять негатив в&nbsp;каком угодно виде.<br /><br/>Посетите привычные места, обсудите привычные темы.<br /><br/>Однако избегайте фраз «мне не&nbsp;нравится», «плохой», «невкусно» и&nbsp;т.&nbsp;д.<br/><br />Если что-то не&nbsp;зашло — промолчите или найдите, за&nbsp;что это можно похвалить.<br /><br/>Наблюдайте, как от&nbsp;этого меняется разговор и&nbsp;настроение.<br/>В&nbsp;конце можете обсудить, какие фразы давались сложнее всего."
+          }
+        ]
+      },
+      2: {
+        title: "МОХНАТИК",
+        image: "./img/m.png",
+        description: "Креативный менеджер. Уже прислал вам чек на тысячу деняк за канцелярку.",
+        variants: [
+          {
+            title: "Коллажные портреты",
+            text: "Мохнатик уверен: всё, что лежит без&nbsp;дела, просто ждёт своего часа.<br/><br />Найдите старые работы, наброски, журналы или&nbsp;альбомы, которые вам не&nbsp;жалко.<br/><br />Сделайте из&nbsp;них коллажные портреты друг друга.<br/><br />Не обязательно изображать лицо буквально — можно собирать образ через цвета, фактуры, слова, предметы."
+          },
+          {
+            title: "Одна картина на двоих",
+            text: "Приготовьте лист бумаги, холст и&nbsp;арт-материалы.<br/><br />Мохнатик выдаёт вам вопросы: <strong>кто?, что делает?, где?, во&nbsp;что одет?, в&nbsp;каком настроении?, какая цветовая гамма?</strong><br/><br />Сложите лист гармошкой и пишите ответы по&nbsp;очереди, не&nbsp;глядя в ответы друг друга.<br/><br />Потом разверните — получится сюжет.<br/><br />А теперь нарисуйте эту историю на&nbsp;холсте. Тоже по&nbsp;очереди: один начал, второй продолжил. И&nbsp;так до&nbsp;конца."
+          },
+          {
+            title: "Лепи по описанию",
+            text: "Мохнатик просит вас купить воздушный пластилин. Он&nbsp;vобещает, что&nbsp;будет интересно.<br/><br />Дальше всё просто: один выбирает героя из&nbsp;мультфильма и&nbsp;находит референс. Второй не&nbsp;смотрит.<br/><br />Первый описывает героя по&nbsp;референсу&nbsp;— форму головы, носа, глаз, рук, тела и&nbsp;всего остального.<br/><br />Второй в&nbsp;это время лепит по&nbsp;описанию.<br/><br />Когда закончите, сравните результат с&nbsp;оригиналом. А потом поменяйтесь ролями."
+          },
+          {
+            title: "Подарок по координатам",
+            text: "Мохнатик считает, что&nbsp;вы давно не&nbsp;радовали друг друга.<br/><br />Отправляйтесь в&nbsp;ближайший торговый центр и&nbsp;купите друг другу по&nbsp;маленькому подарку.<br/><br />Условия такие: каждый сам придумывает три характеристики для&nbsp;подарка, который получит.<br/><br />Например: <strong>зелёный, мягкий, бесполезный</strong>.<br/><br />Скажите характеристики друг другу и&nbsp;расходитесь по&nbsp;магазинам.<br/><br />Встретьтесь в&nbsp;конце и&nbsp;вручите подарки."
+          }
+
+        ]
+      },
+      3: {
+        title: "ТАКСЁНЫШ",
+        image: "./img/t.png",
+        description: "Дата-аналитик. У него есть метрики ваших отношений. Динамика положительная.",
+        variants: [
+          {
+            title: "Случайный год",
+            text: "Таксёныш открывает архив и&nbsp;достаёт один год из&nbsp;ваших отношений: <strong>{d}</strong>.<br/><br />Устройте вечер воспоминаний об&nbsp;этом годе.<br/><br />Ищите всё, что&nbsp;поможет вернуться: фотографии, видео, переписки, рисунки, музыка, фильмы, поездки, люди, события.<br/><br />Сами решайте, куда вас заведёт этот вечер."
+          },
+          {
+            title: "Вопросы наоборот",
+            text: "Таксёныш предлагает сыграть в&nbsp;вопросы наоборот.<br/><br />Возьмите любую вашу игру с&nbsp;вопросами, книгу или&nbsp;карточки.<br/><br />Правило одно: прежде чем человек ответит на&nbsp;вопрос, партнёр сначала говорит, как, по&nbsp;его мнению, ответит другой.<br/><br />Потом сравните с&nbsp;реальным ответом.<br/><br />Можно повторять сколько угодно раз с&nbsp;любыми вопросами."
+          },
+          {
+            title: "Собери меня",
+            text: "Таксёныш предлагает собрать друг друга на&nbsp;свидание.<br/><br />Каждый выбирает полный образ для&nbsp;партнёра из&nbsp;его собственной одежды: одежда, обувь, аксессуары.<br/><br />Второй не&nbsp;подглядывает.<br/><br />Когда образы готовы — одевайтесь и&nbsp;отправляйтесь на&nbsp;обычное свидание в&nbsp;том, что&nbsp;собрал партнёр."
+          },
+          {
+            title: "Повтори свидание",
+            text: "Таксёныш предлагает вспомнить два совместных свидания, которые вам особенно понравились.<br/><br />Каждый называет своё.<br/><br />А теперь совместите их в&nbsp;одно: возьмите что-то из&nbsp;первого и&nbsp;что-то из&nbsp;второго и&nbsp;осуществите задумку.<br/><br />Весёлого времяпрепровождения!"
+          },
+          {
+            title: "Три желания",
+            text: "Таксёныш предлагает каждому написать по&nbsp;три маленьких желания для&nbsp;совместного времени.<br/><br />Это должны быть реальные и&nbsp;выполнимые идеи: сходить в&nbsp;конкретное кафе, погулять ночью, посмотреть фильм, позавтракать вне&nbsp;дома.<br/><br />Всего получится шесть бумажек.<br/><br />Перемешайте их и&nbsp;вытяните одну.<br/><br />Это станет вашим следующим свиданием.<br/><br />Остальные пять сохраните на&nbsp;будущее."
+          }
+        ]
+      }
+    };
+
+    let selectedId = null;
+
+    function selectObject(id) {
+      selectedId = id;
+      const currentObject = data[id];
+
+      document.getElementById('s2-title').innerText = currentObject.title;
+      document.getElementById('s2-img').src = currentObject.image;
+      document.getElementById('s2-desc').innerText = currentObject.description;
+
+      // Меняем цвет кнопки перехода на Шаг 3 в соответствии с выбором
+      const activeColor = objectColors[id];
+      document.getElementById('step-3-dynamic-btn').style.backgroundColor = activeColor;
+      document.getElementById('reset-dynamic-btn').style.backgroundColor = activeColor;
+
+      switchStep(1, 2);
+    }
+
+    function processTemplate(templateText) {
+      const match = templateText.match(/\{([abcd])\}/);
+      if (!match) return templateText;
+
+      const key = match[1];
+      const sourceArray = placeholdersData[key];
+      if (!sourceArray || sourceArray.length === 0) return templateText;
+
+      let availableItems = [...sourceArray];
+      let resultText = templateText;
+
+      while (resultText.includes(`{${key}}`)) {
+        if (availableItems.length === 0) break;
+        const randomIndex = Math.floor(Math.random() * availableItems.length);
+        const randomValue = availableItems.splice(randomIndex, 1);
+        resultText = resultText.replace(`{${key}}`, randomValue);
+      }
+
+      return resultText;
+    }
+
+    function goToStep3() {
+      const variants = data[selectedId].variants;
+      const randomIndex = Math.floor(Math.random() * variants.length);
+      const chosenVariant = variants[randomIndex]; // Получаем объект варианта
+
+      const finalPrice = processTemplate(chosenVariant.text);
+
+      document.getElementById('s3-title').innerHTML = chosenVariant.title || "Задание";
+      document.getElementById('s3-random-desc').innerHTML = finalPrice;
+      
+      switchStep(2, 3);
+    }
+
+    function resetApp() {
+      selectedId = null;
+      document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+      document.getElementById('step-1').classList.add('active');
+    }
+
+    function switchStep(from, to) {
+      document.getElementById(`step-${from}`).classList.remove('active');
+      document.getElementById(`step-${to}`).classList.add('active');
+    }
+  </script>
 </body>
+
+</html>
